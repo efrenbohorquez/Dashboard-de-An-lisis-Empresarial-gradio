@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  dashboard:
+    build: .
+    container_name: dashboard_empresarial
+    ports:
+      - "8000:8000"  # Backend
+      - "7860:7860"  # Frontend
+    environment:
+      - ENVIRONMENT=Development
+      - HOST=0.0.0.0
+      - PORT=8000
+      - GRADIO_PORT=7860
+      - DATABASE_URL=sqlite:///./data/dashboard.db
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
